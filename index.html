@@ -61,6 +61,7 @@ section,header{padding:clamp(44px,6vw,80px) max(5vw,18px);border-bottom:1px soli
 .postcard img{display:block;width:100%;max-width:1000px;height:auto;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .syhdate{margin:0 auto 14px;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(40px,6.4vw,64px);line-height:1.05;font-weight:700;color:#ec78a2;text-align:center}
 .venuehead{text-align:center;margin:-6px auto 22px}.venuehead p{margin:4px auto!important;max-width:none!important;text-align:center!important}
+.rsvpthanks{text-align:center;font-size:1.15em;line-height:1.6;margin:24px 0}
 .ctasec{padding:clamp(28px,4vw,48px) max(5vw,18px)}
 .cta{display:flex;align-items:center;justify-content:center;gap:4px 18px;flex-wrap:wrap}
 .sticker{position:relative;display:block;width:min(300px,78vw);container-type:inline-size;transform:rotate(-4deg);filter:drop-shadow(0 4px 6px rgba(74,31,44,.18));text-decoration:none;transition:transform .2s}
@@ -420,8 +421,27 @@ document.getElementById('f').addEventListener('submit',async e=>{
  if(v('diet'))lines.push(`Dietary needs: ${v('diet')}`);
  if(v('song'))lines.push(`Limo song request: ${v('song')}`);
  if(v('msg'))lines.push(`Note: ${v('msg')}`);
- // Online submission is connected when the site moves to its own domain.
- st.textContent='Online RSVPs open soon. Please check back!';
+ const btn=document.querySelector('#f button[type=submit]');
+ const yes=go==='Joyfully accepts';
+ const ride2=document.querySelector('input[name=ride]:checked');
+ const data=new URLSearchParams({
+  'entry.858253048':v('nm'),
+  'entry.676273487':go,
+  'entry.184509717':yes?v('some'):'',
+  'entry.341050925':yes&&ride2?ride2.value:'',
+  'entry.729190101':v('diet'),
+  'entry.1442762337':v('song'),
+  'entry.1480459652':v('msg')
+ });
+ btn.disabled=true;st.textContent='Sending…';
+ try{
+  await fetch('https://docs.google.com/forms/d/e/1FAIpQLSdm9jxqO5zsxmFBZJA7FK0MFBk-N2VGphTSXB-puunFEVxEag/formResponse',{method:'POST',mode:'no-cors',body:data});
+  const who=v('nm'),f=document.getElementById('f'),p=document.createElement('p'),b=document.createElement('strong');
+  p.className='rsvpthanks';b.textContent='Thank you, '+who+'!';p.append(b,document.createElement('br'),yes?'Your RSVP is in. The bride and groom can\u2019t wait to celebrate with you in Vegas!':'Your RSVP is in. You\u2019ll be missed!');
+  f.replaceChildren(p);
+ }catch(_){
+  btn.disabled=false;st.textContent='Something went wrong. Please check your connection and try again.';
+ }
 });
 }
 
